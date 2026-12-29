@@ -394,12 +394,8 @@ class App:
         self.prefix.insert(0, "P")
         self.prefix.grid(row=0, column=3, padx=6)
 
-        btn_top = tk.Frame(parent, bg=BG)
-        btn_top.pack(pady=3)
-        tk.Button(btn_top, text="Salvar", command=self.save, bg=CARD, fg=FG, relief="flat",
-                  activebackground=BORDER, font=("Segoe UI", 9), padx=12, pady=6).pack(side="left", padx=4)
-        tk.Button(btn_top, text="Atualizar App", command=self.update_app, bg=CARD, fg=ACCENT, relief="flat",
-                  activebackground=BORDER, font=("Segoe UI", 9, "bold"), padx=12, pady=6).pack(side="left", padx=4)
+        tk.Button(parent, text="Salvar", command=self.save, bg=CARD, fg=FG, relief="flat",
+                  activebackground=BORDER, font=("Segoe UI", 9), padx=12, pady=6).pack(pady=3)
         tk.Button(parent, text="Criar Perfis", command=self.create, bg=ACCENT, fg="white", relief="flat",
                   activebackground=ACCENT_HOVER, font=("Segoe UI", 9, "bold"), padx=16, pady=7).pack(pady=3)
 
@@ -463,6 +459,8 @@ class App:
         top_btns.pack(pady=8)
         tk.Button(top_btns, text="Buscar do Site", command=self.fetch_from_site, bg=ACCENT, fg="white", relief="flat", font=("Segoe UI", 9, "bold"), padx=14, pady=6).pack(side="left", padx=4)
         tk.Button(top_btns, text="Importar Texto Colado", command=self.import_pasted, bg=CARD, fg=FG, relief="flat", font=("Segoe UI", 9), padx=14, pady=6).pack(side="left", padx=4)
+        tk.Button(top_btns, text="Atualizar App", command=self.update_app, bg=CARD, fg=ACCENT, relief="flat",
+                  activebackground=BORDER, font=("Segoe UI", 9, "bold"), padx=14, pady=6).pack(side="left", padx=4)
 
         proxy_frame = tk.Frame(parent, bg=BG)
         proxy_frame.pack(anchor="w", padx=12, pady=4)
