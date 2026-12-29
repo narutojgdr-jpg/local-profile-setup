@@ -2,6 +2,9 @@ import json
 import requests
 import time
 import threading
+import subprocess
+import sys
+import os
 from pathlib import Path
 import tkinter as tk
 from tkinter import messagebox, scrolledtext, ttk, simpledialog
@@ -316,6 +319,32 @@ class App:
     def get_proxy_token(self):
         return self.proxy_token.get().strip() or self.get_profile_token()
 
+    def update_app(self):
+        def work():
+            self.root.after(0, lambda: self.log("Atualizando via git pull..."))
+            try:
+                result = subprocess.run(["git", "pull"], capture_output=True, text=True, timeout=90, cwd=os.path.dirname(os.path.abspath(__file__)) or ".")
+                output = (result.stdout or "") + (result.stderr or "")
+                self.root.after(0, lambda: self.log(output.strip() or "(sem output)"))
+                if result.returncode == 0:
+                    self.root.after(0, lambda: self.log("Atualizado com sucesso. Reiniciando..."))
+                    self.root.after(1500, self.restart_app)
+                else:
+                    self.root.after(0, lambda: self.log("Falha no git pull. Verifique se esta no diretorio do repo."))
+            except FileNotFoundError:
+                self.root.after(0, lambda: self.log("Git nao encontrado no PATH. Instale o Git ou rode update.bat."))
+            except Exception as e:
+                self.root.after(0, lambda: self.log(f"Erro ao atualizar: {e}"))
+        self.log("=== INICIANDO ATUALIZACAO ===")
+        threading.Thread(target=work, daemon=True).start()
+
+    def restart_app(self):
+        try:
+            python = sys.executable
+            os.execl(python, python, *sys.argv)
+        except Exception as e:
+            self.log(f"Falha ao reiniciar: {e}. Feche e abra o app manualmente.")
+
     def build_profiles_tab(self):
         parent = self.tab_profiles
 
@@ -365,8 +394,12 @@ class App:
         self.prefix.insert(0, "P")
         self.prefix.grid(row=0, column=3, padx=6)
 
-        tk.Button(parent, text="Salvar", command=self.save, bg=CARD, fg=FG, relief="flat",
-                  activebackground=BORDER, font=("Segoe UI", 9), padx=12, pady=6).pack(pady=3)
+        btn_top = tk.Frame(parent, bg=BG)
+        btn_top.pack(pady=3)
+        tk.Button(btn_top, text="Salvar", command=self.save, bg=CARD, fg=FG, relief="flat",
+                  activebackground=BORDER, font=("Segoe UI", 9), padx=12, pady=6).pack(side="left", padx=4)
+        tk.Button(btn_top, text="Atualizar App", command=self.update_app, bg=CARD, fg=ACCENT, relief="flat",
+                  activebackground=BORDER, font=("Segoe UI", 9, "bold"), padx=12, pady=6).pack(side="left", padx=4)
         tk.Button(parent, text="Criar Perfis", command=self.create, bg=ACCENT, fg="white", relief="flat",
                   activebackground=ACCENT_HOVER, font=("Segoe UI", 9, "bold"), padx=16, pady=7).pack(pady=3)
 
